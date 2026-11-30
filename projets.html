@@ -99,6 +99,19 @@
           </div>
         </article>
 
+        <article class="project-card project-card-image reveal">
+          <a class="project-media" href="assets/projets/carrefour-connecte.webp" target="_blank" rel="noopener">
+            <img src="assets/projets/carrefour-connecte.webp" alt="Simulation du carrefour connecté avec les véhicules et les feux de circulation" />
+          </a>
+          <div class="project-body">
+            <span class="project-number">06</span>
+            <h2>Carrefour connecté et intelligent</h2>
+            <p>Développement d'une application communicante simulant un carrefour et donnant temporairement la priorité aux véhicules d'urgence.</p>
+            <div class="tags"><span>Python</span><span>PyQt6</span><span>TCP / JSON</span><span>SQLite</span><span>Debian</span></div>
+            <button class="btn btn-secondary project-more" data-modal-open="modal-carrefour">Voir le détail</button>
+          </div>
+        </article>
+
       </div>
     </section>
   </main>
@@ -261,6 +274,259 @@
     en œuvre concrètement les opérations CRUD dans un projet complet.
   </p>
 </div>
+    </div>
+  </div>
+
+
+  <div class="modal" id="modal-carrefour">
+    <div class="modal-panel">
+      <button class="modal-close" data-modal-close>×</button>
+      <h2>Carrefour connecté et intelligent</h2>
+
+      <div class="modal-section">
+        <h3>1. Contexte de la compétence et situation professionnelle</h3>
+        <p>
+          Cette SAÉ 3.02, intitulée « Développer une application communicante », a été réalisée en binôme.
+          Le cahier des charges présente une demande de Monsieur Frédéric Drouhin, responsable du déplacement
+          des véhicules prioritaires. Le besoin consiste à modéliser un carrefour capable de faciliter le
+          passage d'une ambulance, de véhicules de police ou de pompiers, tout en limitant les risques pour
+          les autres usagers.
+        </p>
+        <p>
+          La solution développée est une simulation logicielle d'un carrefour à feux. Elle fonctionne sur
+          deux machines virtuelles Debian : la première exécute la simulation des véhicules et des feux ;
+          la seconde assure la supervision grâce à une interface graphique. Les deux machines échangent
+          des informations et des commandes par le réseau.
+        </p>
+        <p>
+          Le projet ne pilote pas de véritables feux de circulation : il s'agit d'une maquette logicielle
+          permettant de simuler et d'observer le comportement du carrefour.
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h3>2. Apprentissages critiques ciblés</h3>
+        <p>
+          Les AC suivants sont issus du référentiel national du BUT Réseaux et Télécommunications,
+          compétence « Développer une application R&amp;T » (niveau 2).
+        </p>
+        <ul class="project-ac-list">
+          <li>
+            <strong>AC23.03 — Utiliser un protocole réseau pour programmer une application client/serveur.</strong>
+            <p>
+              La VM1 joue le rôle du client TCP et se connecte au serveur lancé sur la VM2.
+              Les deux programmes échangent des messages JSON terminés par un retour à la ligne :
+              la simulation transmet l'état du carrefour et l'interface renvoie les commandes
+              des boutons.
+            </p>
+          </li>
+          <li>
+            <strong>AC23.04 — Installer, administrer un système de gestion de données.</strong>
+            <p>
+              Nous avons utilisé SQLite et créé les tables nécessaires à l'enregistrement des états
+              du carrefour et des véhicules. Le programme initialise la base, y insère les informations,
+              exécute des requêtes statistiques et permet d'effacer les données enregistrées.
+              Cet AC est mobilisé sur la gestion d'une base embarquée SQLite, sans administration
+              d'un serveur de base de données séparé.
+            </p>
+          </li>
+          <li>
+            <strong>AC23.05 — Accéder à un ensemble de données depuis une application et/ou un site web.</strong>
+            <p>
+              L'interface de supervision interroge la base SQLite pour afficher les passages des
+              véhicules prioritaires, leur durée moyenne de passage ainsi que l'historique des états
+              du carrefour.
+            </p>
+          </li>
+        </ul>
+        <p>
+          L'AC23.02 (« Développer une application à partir d'un cahier des charges donné, pour le Web
+          ou les périphériques mobiles ») est proche de la démarche de projet, puisque l'application
+          répond à un cahier des charges. Toutefois, notre interface est une application de bureau
+          PyQt6 et non une application Web ou mobile : je ne la présente donc pas comme une validation
+          complète de cet AC.
+        </p>
+        <p>
+          <a href="https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2023-12/r-seaux-et-t-l-communications-30876.pdf#page=58"
+             target="_blank" rel="noopener">Consulter le référentiel national, compétence Programmer, page 58</a>.
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h3>3. Description réflexive de l'activité</h3>
+        <p>
+          Nous avons commencé par analyser le cahier des charges afin de définir les comportements
+          attendus : fonctionnement normal des feux, détection d'un véhicule prioritaire, sécurisation
+          de l'intersection, passage prioritaire puis retour au cycle habituel. Nous avons ensuite
+          organisé le programme en plusieurs modules Python pour séparer les responsabilités :
+          véhicules, feux, capteur, zone de conflit, génération du trafic et communication réseau.
+        </p>
+        <p>
+          Dans la simulation, le carrefour possède plusieurs modes : NORMAL, SECURISATION, PRIORITE,
+          PASSAGE_VP et RETOUR_NORMAL. Lorsqu'un véhicule prioritaire entre dans la zone de détection,
+          le système passe en sécurisation et met les feux au rouge. Il attend que la zone centrale
+          soit libre avant d'autoriser le passage du véhicule prioritaire. Le feu de son axe passe alors
+          au vert, tandis que les autres axes restent au rouge. Après son engagement et sa sortie du
+          carrefour, le système sécurise de nouveau la zone puis reprend le cycle normal ou traite
+          un autre véhicule prioritaire en attente.
+        </p>
+        <p>
+          La simulation prend également en compte les véhicules qui se trouvent devant le véhicule
+          prioritaire afin qu'ils puissent libérer progressivement sa voie. Plusieurs véhicules
+          prioritaires peuvent être gérés : ceux de la même entrée peuvent être regroupés, tandis que
+          les demandes provenant d'autres entrées sont mises en attente.
+        </p>
+        <p>
+          Pour la communication, la VM1 ouvre une connexion TCP vers la VM2 sur le port 5000.
+          Les états du carrefour sont envoyés sous forme de messages JSON. En sens inverse, les boutons
+          de l'interface permettent de déclencher un véhicule prioritaire, de modifier la densité du
+          trafic ou de réinitialiser la simulation. La VM2 utilise un thread réseau et une file de
+          messages pour recevoir les données sans bloquer l'interface graphique.
+        </p>
+        <p>
+          L'interface PyQt6 dessine la route, les feux et les véhicules, puis anime leurs déplacements.
+          La base SQLite conserve les états successifs du carrefour et les informations sur les véhicules
+          sortis. Pour les véhicules prioritaires, le programme calcule la durée entre la détection et
+          la sortie de la zone centrale, ce qui permet d'afficher des statistiques.
+        </p>
+        <p>
+          Le principal enjeu technique était de faire fonctionner ensemble deux programmes répartis
+          sur deux machines virtuelles. Il fallait configurer leur réseau, vérifier qu'elles pouvaient
+          communiquer et faire correspondre les messages échangés. Le fonctionnement de l'interface
+          constituait un autre point d'attention : les opérations réseau sont exécutées dans un thread
+          séparé afin de préserver la réactivité de PyQt6.
+        </p>
+        <p>
+          Cette SAÉ m'a permis de mieux comprendre le modèle client/serveur, l'utilisation des sockets
+          TCP, la sérialisation des données en JSON, la gestion d'une base SQLite et l'organisation
+          d'une application en plusieurs modules. Elle m'a aussi appris à réfléchir au comportement
+          global d'un système avant de programmer chaque partie.
+        </p>
+        <p>
+          Une limite de la maquette est qu'elle simule les véhicules et les feux routiers, mais ne
+          comporte pas de modèle spécifique de feux piétons ni de dispositif physique de détection.
+          Ces éléments resteraient à intégrer pour passer de la simulation à un système réel.
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h3>4. Traces et preuves vérifiables</h3>
+        <p>
+          Les liens ci-dessous renvoient vers le dépôt du projet et vers les fichiers réellement utilisés
+          pour développer et vérifier la solution.
+        </p>
+        <ul class="project-ac-list">
+          <li>
+            <strong>Dépôt GitHub complet</strong>
+            <p><a href="https://github.com/Lydia67uha/SAE-3.02" target="_blank" rel="noopener">SAE-3.02 — Développer une application communicante</a></p>
+          </li>
+          <li>
+            <strong>Programme de simulation</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm1_carrefour/simulation.py" target="_blank" rel="noopener">vm1_carrefour/simulation.py</a> :
+              modes du carrefour, détection, déplacements, gestion des priorités et état envoyé à la supervision.
+            </p>
+          </li>
+          <li>
+            <strong>Gestion des feux et détection</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm1_carrefour/feux.py" target="_blank" rel="noopener">feux.py</a> et
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm1_carrefour/capteur.py" target="_blank" rel="noopener">capteur.py</a> :
+              cycle des feux, activation de la priorité et zones de détection.
+            </p>
+          </li>
+          <li>
+            <strong>Communication TCP côté client</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm1_carrefour/client.py" target="_blank" rel="noopener">vm1_carrefour/client.py</a> :
+              connexion à la supervision, envoi des messages JSON et réception des commandes.
+            </p>
+          </li>
+          <li>
+            <strong>Interface et serveur de supervision</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm2_supervision/interface.py" target="_blank" rel="noopener">vm2_supervision/interface.py</a> :
+              interface PyQt6, serveur TCP, réception des messages et commandes de l'utilisateur.
+            </p>
+          </li>
+          <li>
+            <strong>Base de données SQLite</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm2_supervision/base_de_donnees.py" target="_blank" rel="noopener">vm2_supervision/base_de_donnees.py</a> :
+              création des tables, enregistrement et requêtes statistiques.
+            </p>
+          </li>
+          <li>
+            <strong>Scripts de vérification</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm1_carrefour/test_simulation.py" target="_blank" rel="noopener">test_simulation.py</a> et
+              <a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/vm2_supervision/test_bdd.py" target="_blank" rel="noopener">test_bdd.py</a> :
+              vérifications des comportements de la simulation et lecture des données enregistrées.
+            </p>
+          </li>
+          <li>
+            <strong>Installation et procédure de mise en service</strong>
+            <p><a href="https://github.com/Lydia67uha/SAE-3.02/blob/main/README.md" target="_blank" rel="noopener">README.md</a> :
+              configuration des deux VM Debian, installation de PyQt6, connexion TCP et utilisation de la base.
+            </p>
+          </li>
+          <li>
+            <strong>Exemple de commit dont Lydia est l'autrice</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/SAE-3.02/commit/97f3d0e109d33f0aba4ce8821ca23eaa69337d08" target="_blank" rel="noopener">
+                Ajout du bilan fonctionnel et de l'IAgraphie — 15 novembre 2026
+              </a>.
+            </p>
+          </li>
+          <li>
+            <strong>Historique des commits du portfolio</strong>
+            <p>
+              <a href="https://github.com/Lydia67uha/portfolio/commits/main/projets.html" target="_blank" rel="noopener">
+                Consulter l'historique des modifications de cette page
+              </a>.
+            </p>
+          </li>
+        </ul>
+        <div class="modal-gallery">
+          <img src="assets/projets/carrefour-connecte.webp" alt="Capture de la simulation du carrefour connecté et de ses véhicules" />
+        </div>
+        <p>
+          <em>Figure 1 — Capture de la fenêtre de supervision : représentation du carrefour, des voies,
+          des véhicules en circulation et des feux tricolores.</em>
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h3>Technologies utilisées</h3>
+        <div class="modal-tags">
+          <span>Python</span><span>PyQt6</span><span>Socket TCP</span><span>JSON</span>
+          <span>SQLite</span><span>Debian</span><span>VirtualBox</span><span>GitHub</span>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>Bilan de la SAÉ</h3>
+        <p>
+          Ce projet m'a permis de mettre en relation le développement logiciel et les réseaux.
+          J'ai compris comment une application client/serveur peut échanger des informations en temps
+          réel, comment une interface graphique peut exploiter des données enregistrées dans une base,
+          et pourquoi il est important de séparer les traitements réseau de l'affichage. La réalisation
+          d'une simulation complète m'a également permis de travailler sur la logique des états,
+          les priorités et les situations d'attente.
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h3>English summary</h3>
+        <p lang="en">
+          This project consisted of developing a communicating smart-intersection simulation.
+          It runs on two Debian virtual machines: one simulates vehicles, traffic lights and emergency
+          vehicle priority, while the other provides a PyQt6 supervision interface. The two applications
+          communicate through a TCP socket using JSON messages. SQLite stores traffic states and vehicle
+          records, including emergency vehicle crossing times. This project helped us practise
+          client-server programming, network communication, database management and graphical supervision.
+        </p>
+      </div>
     </div>
   </div>
 
